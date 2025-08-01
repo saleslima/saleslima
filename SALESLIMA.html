@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gerador de Botões Formatados</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    max-width: 500px;
+    margin: auto;
+  }
+  label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-weight: bold;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    font-size: 16px;
+  }
+  button {
+    margin-top: 15px;
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  #buttonsContainer {
+    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #buttonsContainer button {
+    padding: 8px 12px;
+    border: none;
+    background-color: #2196f3;
+    color: white;
+    border-radius: 4px;
+  }
+  #buttonsContainer button.copied {
+    background-color: #4caf50 !important; /* verde */
+  }
+</style>
+</head>
+<body>
+
+<label for="tipoSelect">Tipo</label>
+<select id="tipoSelect">
+  <option value="Militar">Militar</option>
+  <option value="Atendente Civil">Atendente Civil</option>
+</select>
+
+<div id="documentoContainer">
+  <label for="docInput">Digite RE</label>
+  <input type="text" id="docInput" placeholder="Digite o RE" />
+</div>
+
+<label for="nomeInput">Nome</label>
+<input type="text" id="nomeInput" placeholder="Digite o nome" />
+
+<button id="btnSalvar">Salvar</button>
+
+<div id="buttonsContainer"></div>
+
+<script>
+  const tipoSelect = document.getElementById('tipoSelect');
+  const documentoContainer = document.getElementById('documentoContainer');
+  const docInput = document.getElementById('docInput');
+  const nomeInput = document.getElementById('nomeInput');
+  const btnSalvar = document.getElementById('btnSalvar');
+  const buttonsContainer = document.getElementById('buttonsContainer');
+
+  function atualizarDocumentoInput() {
+    if (tipoSelect.value === 'Atendente Civil') {
+      documentoContainer.querySelector('label').textContent = 'Digite CPF';
+      docInput.placeholder = 'Digite o CPF';
+      docInput.value = '';
+    } else {
+      documentoContainer.querySelector('label').textContent = 'Digite RE';
+      docInput.placeholder = 'Digite o RE';
+      docInput.value = '';
+    }
+  }
+
+  tipoSelect.addEventListener('change', atualizarDocumentoInput);
+
+  // Inicializa o input corretamente na carga da página
+  atualizarDocumentoInput();
+
+  btnSalvar.addEventListener('click', () => {
+    const tipo = tipoSelect.value;
+    const documentoLabel = tipo === 'Atendente Civil' ? 'CPF' : 'RE';
+    const documentoValor = docInput.value.trim();
+    const nome = nomeInput.value.trim();
+
+    if (!documentoValor) {
+      alert(`Por favor, digite o ${documentoLabel}.`);
+      return;
+    }
+    if (!nome) {
+      alert('Por favor, digite o nome.');
+      return;
+    }
+
+    const texto = `${tipo} - ${documentoLabel}: ${documentoValor} - ${nome}`;
+
+    const btn = document.createElement('button');
+    btn.textContent = texto;
+
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(texto);
+        btn.classList.add('copied');
+        setTimeout(() => btn.classList.remove('copied'), 3000);
+      } catch (err) {
+        // Falha silenciosa
+      }
+    });
+
+    buttonsContainer.appendChild(btn);
+    nomeInput.value = '';
+    docInput.value = '';
+  });
+</script>
+
+</body>
+</html>
